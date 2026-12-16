@@ -68,7 +68,7 @@ data "archive_file" "rate_tutorial_zip" {
 # The functions
 # ---------------------------------------------------------------------------
 
-# The first function: GET /tutorials (from step 6 on) and GET /tutorials/{id} (from step 8 on)
+# The first function: GET /tutorials (placeholder in steps 6 and 7, real handler from step 8 on)
 resource "aws_lambda_function" "get_tutorials" {
   function_name = "${var.project_name}-get-tutorials"
   role          = aws_iam_role.lambda_role.arn
@@ -121,7 +121,7 @@ resource "aws_lambda_function" "init_db" {
   tags = local.common_tags
 }
 
-# POST /tutorials (from step 8 on)
+# POST /tutorials (placeholder until step 9)
 resource "aws_lambda_function" "create_tutorial" {
   function_name = "${var.project_name}-create-tutorial"
   role          = aws_iam_role.lambda_role.arn
@@ -147,7 +147,7 @@ resource "aws_lambda_function" "create_tutorial" {
   tags = local.common_tags
 }
 
-# POST /tutorials/{id}/rating (from step 8 on)
+# POST /tutorials/{id}/rating (placeholder until step 10)
 resource "aws_lambda_function" "rate_tutorial" {
   function_name = "${var.project_name}-rate-tutorial"
   role          = aws_iam_role.lambda_role.arn

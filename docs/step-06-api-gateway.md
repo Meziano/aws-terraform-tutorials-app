@@ -17,7 +17,7 @@ Six Terraform resources are created:
 
 Together with steps 2 to 5 the project now has **26 resources**.
 
-This step builds **one route only**, `GET /tutorials`. It still ends in the placeholder of step 5, which reports `db_reachable`. The other routes and the real handlers follow in step 8.
+This step builds **one route only**, `GET /tutorials`. It still ends in the placeholder of step 5, which reports `db_reachable`. The other routes and the real handlers follow in steps 8 to 10.
 
 At the end of this step:
 
@@ -96,7 +96,7 @@ After a successful token check, the claims of the token are added to the event:
 event["requestContext"]["authorizer"]["jwt"]["claims"]   ->   {"sub": "...", "email": "...", ...}
 ```
 
-The handlers of step 8 read the user from here. A function never sees an unchecked identity, because the authorizer has already validated the token.
+The handlers of steps 9 and 10 read the user from here. A function never sees an unchecked identity, because the authorizer has already validated the token.
 
 ### The JWT authorizer
 
@@ -113,7 +113,7 @@ If a check fails or the header is missing, API Gateway answers `401` and does **
 
 - `identity_sources = ["$request.header.Authorization"]` says where the token is read from.
 - The ID token carries our client ID in `aud`. The access token carries it in `client_id`. Because our routes require **no scopes**, both kinds of token pass this check, and the authorizer cannot tell them apart.
-- The frontend nevertheless sends the **ID token**. The handlers of step 8 need the `email` claim, and only the ID token has it.
+- The frontend nevertheless sends the **ID token**. The handlers of steps 9 and 10 need the `email` claim, and only the ID token has it.
 
 ### Two kinds of permission for Lambda
 
@@ -243,9 +243,9 @@ The address has no trailing slash and no stage name. A call goes to `$(tf output
 | **JWT authorizer in API Gateway** | The token check happens before the function starts. Unauthenticated calls cost no Lambda time and cannot reach the database |
 | **`audience` = client ID, `issuer` = pool address** | Only tokens that Cognito issued for **our** app client pass. A token from another pool or another app is rejected |
 | **No scopes on the route** | Keeps the first version simple. The `sub` of the token identifies the user, and every logged-in user may use every route |
-| **ID token sent by the frontend** | It carries `email`, which the handlers need to fill the `users` table in step 8 |
+| **ID token sent by the frontend** | It carries `email`, which the handlers need to fill the `users` table in steps 9 and 10 |
 | **`AWS_PROXY` and payload format `2.0`** | The simplest contract: the function gets the whole request and returns `statusCode`, `headers` and `body` |
-| **One integration per function** | In step 8 two routes share the integration of `get_tutorials` |
+| **One integration per function** | Each function gets its own integration. Steps 9 and 10 add one for `create_tutorial` and one for `rate_tutorial` |
 | **`aws_lambda_permission` with `source_arn`** | Without it, API Gateway cannot start the function. With `source_arn`, only this API can, and no other API in the account |
 | **`/*/*` at the end of `source_arn`** | Any stage and any route of this API. A narrower permission is possible (one per route), but it adds resources |
 | **Stage `$default` with `auto_deploy`** | A short URL and no manual deployment step |
@@ -303,7 +303,7 @@ The same call with `-H "Origin: http://example.com"` returns no `access-control-
 
 ### Test 4 (optional): a valid token, expect 200
 
-This is the real test of the chain **token -> authorizer -> Lambda -> RDS**. It needs an ID token. The frontend does the exchange automatically in step 9. Here the exchange is done once by hand.
+This is the real test of the chain **token -> authorizer -> Lambda -> RDS**. It needs an ID token. The frontend does the exchange automatically in step 11. Here the exchange is done once by hand.
 
 1. Live Server runs on port 5500. The value of `cognito_login_url` opens the login page, and the user logs in.
 2. The browser lands on `http://127.0.0.1:5500/callback.html?code=...`. The value after `code=` in the address bar is the code. It works **once** and only for a few minutes.
@@ -406,4 +406,4 @@ The costly part is still the database from step 4. `tf destroy` ends each sessio
 
 ## 10. Next step
 
-Step 7 adds the database schema, the shared Python code and the build script that packages the libraries. `init_db` becomes the first real function and logs in to the database. Step 8 then writes the real handlers for the other three functions and adds the remaining routes: `GET /tutorials/{id}`, `POST /tutorials` and `POST /tutorials/{id}/rating`. That brings the project to **33 resources**. The frontend follows in step 9.
+Step 7 adds the database schema, the shared Python code and the build script that packages the libraries. `init_db` becomes the first real function and logs in to the database. Step 8 then writes the real handler of `get_tutorials`. Steps 9 and 10 add the routes `POST /tutorials` and `POST /tutorials/{id}/rating` with their handlers. That brings the project to **32 resources**. The frontend follows in step 11.

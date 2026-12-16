@@ -20,7 +20,7 @@ At the end of this step:
 - a login ends on `http://127.0.0.1:5500/callback.html?code=...`,
 - a forgotten password can be reset.
 
-The `code` in that URL is not a token yet. Exchanging it for tokens is the job of the frontend (step 9).
+The `code` in that URL is not a token yet. Exchanging it for tokens is the job of the frontend (step 11).
 
 ## 2. Prerequisites
 
@@ -61,14 +61,14 @@ User pool        the directory of users            (who may log in)
 1. The browser opens the login URL           ->  Cognito Hosted UI
 2. The user signs up or logs in              ->  Cognito checks the password
 3. Cognito redirects the browser to          ->  http://127.0.0.1:5500/callback.html?code=abc123
-4. callback.html sends the code to Cognito   ->  receives the tokens   (step 9)
+4. callback.html sends the code to Cognito   ->  receives the tokens   (step 11)
 ```
 
 The tokens never travel in the URL. Only a short-lived, one-time `code` does, and it is useless without the second call in step 4. This is why the **code flow** is the recommended one for web apps.
 
 ### Public client, no secret
 
-A JavaScript app runs in the user's browser, so anyone can read its code. A client secret in such code would not be secret. The client therefore has `generate_secret = false`. The code exchange is protected by **PKCE**, a one-time proof that the frontend creates and sends in step 9.
+A JavaScript app runs in the user's browser, so anyone can read its code. A client secret in such code would not be secret. The client therefore has `generate_secret = false`. The code exchange is protected by **PKCE**, a one-time proof that the frontend creates and sends in step 11.
 
 ### Tokens, and which one the app uses
 
@@ -372,7 +372,7 @@ Cognito has a free tier for monthly active users, which a learning project does 
 
 - Cognito does the login, so the frontend never handles a password.
 - Three objects: the **pool** (users), the **client** (our app) and the **domain** (the address of the login page).
-- After a successful login the browser arrives at `callback.html?code=...`. The code becomes tokens in step 9.
+- After a successful login the browser arrives at `callback.html?code=...`. The code becomes tokens in step 11.
 - The **ID token** carries `sub` and `email`, and it is the token that the API uses.
 - `callback_urls` has to match the redirect address exactly.
 - There is one `infra/` folder and one state. This step only adds files, and step 3 adds the network next to them.
