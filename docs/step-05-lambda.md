@@ -24,7 +24,7 @@ Four `archive_file` data sources also appear. They create the zip files and are 
 
 Together with steps 2, 3 and 4 the project now has **20 resources**.
 
-**All four functions are placeholders in this step.** Each one does a single thing: it opens a plain TCP connection to the database port and reports the result. The real code follows later: `init_db` in step 7 and the other three functions in step 8. This keeps step 5 about the infrastructure: role, network placement, environment variables and packaging.
+**All four functions are placeholders in this step.** Each one does a single thing: it opens a plain TCP connection to the database port and reports the result. The real code follows later: `init_db` in step 7, `get_tutorials` in step 8, `create_tutorial` in step 9 and `rate_tutorial` in step 10. This keeps step 5 about the infrastructure: role, network placement, environment variables and packaging.
 
 At the end of this step:
 
@@ -555,4 +555,4 @@ The destroy of the network can take a long time because of the leftover network 
 
 ## 10. Next step
 
-Step 6 fills `infra/api_gateway.tf`: an HTTP API with a JWT authorizer that checks the Cognito token, a route to `get_tutorials`, a stage and the permission that lets API Gateway start the function. After it, `curl` without a token answers `401`. Step 7 then adds the database schema, the shared code and the build script, and step 8 the real handlers and the remaining routes.
+Step 6 fills `infra/api_gateway.tf`: an HTTP API with a JWT authorizer that checks the Cognito token, a route to `get_tutorials`, a stage and the permission that lets API Gateway start the function. After it, `curl` without a token answers `401`. Step 7 then adds the database schema, the shared code and the build script, and steps 8 to 10 the real handlers and the remaining routes.

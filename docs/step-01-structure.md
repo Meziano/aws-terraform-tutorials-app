@@ -8,7 +8,7 @@ A small web app for **tutorials**. A logged-in user can:
 - add a tutorial,
 - rate a tutorial from 1 to 5 stars.
 
-The app is **serverless** and runs on AWS. Every piece of infrastructure is described in **Terraform** code, so the whole stack can be built with one command and removed with another. The project is built in **9 steps**. Each step adds one layer and ends with a test.
+The app is **serverless** and runs on AWS. Every piece of infrastructure is described in **Terraform** code, so the whole stack can be built with one command and removed with another. The project is built in **11 steps**. Each step adds one layer and ends with a test.
 
 **This step builds no AWS resource.** It creates the skeleton that all later steps fill: the folders, the empty files and the `.gitignore`. A script generates the skeleton, so it can be recreated at any time. This step also sets up the **Git repository**, in which every step becomes one commit with a tag.
 
@@ -21,8 +21,10 @@ The app is **serverless** and runs on AWS. Every piece of infrastructure is desc
 | 5 | Lambda: IAM role and the four functions (placeholders) | `step-05` |
 | 6 | API Gateway: the front door | `step-06` |
 | 7 | Database schema and build pipeline | `step-07` |
-| 8 | The handlers and the remaining routes | `step-08` |
-| 9 | The frontend: login, list, form and star rating | `step-09` |
+| 8 | The real `get_tutorials` handler and demo data | `step-08` |
+| 9 | `POST /tutorials`: add a tutorial | `step-09` |
+| 10 | `POST /tutorials/{id}/rating`: rate a tutorial | `step-10` |
+| 11 | The frontend: login, list, form and star rating | `step-11` |
 
 ## 2. The AWS infrastructure: what we need and why
 
@@ -32,9 +34,9 @@ The app is **serverless** and runs on AWS. Every piece of infrastructure is desc
 | Private network | **VPC** with 2 private subnets in 2 availability zones | The database and the functions live here, not on the internet | 3 |
 | Firewall rules | **Security groups** | Only the Lambda functions may talk to the database | 3 |
 | Database | **RDS PostgreSQL** | Stores users, tutorials and ratings | 4 |
-| Business logic | **Lambda** functions and an **IAM** role | One function per job (list, create, rate, init) | 5, 7, 8 |
-| Front door | **API Gateway** (HTTP API) with a JWT authorizer | Public HTTPS address, rejects requests without a valid token | 6, 8 |
-| Web pages | **S3 and CloudFront** | Hosting of the frontend. Until then, a local development server serves the pages | after step 9 |
+| Business logic | **Lambda** functions and an **IAM** role | One function per job (list, create, rate, init) | 5, 7 to 10 |
+| Front door | **API Gateway** (HTTP API) with a JWT authorizer | Public HTTPS address, rejects requests without a valid token | 6, 9, 10 |
+| Web pages | **S3 and CloudFront** | Hosting of the frontend. Until then, a local development server serves the pages | after step 11 |
 
 A request travels through the finished app like this:
 
@@ -79,7 +81,7 @@ tutorials-app/                 the Git repository
 │   ├── vpc.tf                 step 3
 │   ├── rds.tf                 step 4
 │   ├── lambda.tf              steps 5 and 7
-│   ├── api_gateway.tf         steps 6 and 8
+│   ├── api_gateway.tf         steps 6, 9 and 10
 │   ├── terraform.tfvars       the real values, secrets included, never committed
 │   └── terraform.tfvars.example   same keys, no secrets, committed
 ├── backend/                   Python code of the Lambda functions
@@ -89,11 +91,11 @@ tutorials-app/                 the Git repository
 │   │   ├── db.py              database connection (step 7)
 │   │   └── responses.py       HTTP response helper (step 8)
 │   ├── init_db/               creates the tables
-│   ├── get_tutorials/         list and detail
+│   ├── get_tutorials/         the list of tutorials
 │   ├── create_tutorial/       add a tutorial
 │   └── rate_tutorial/         rate a tutorial
 │       (each with handler.py and requirements.txt)
-├── frontend/                  what the browser loads (step 9)
+├── frontend/                  what the browser loads (step 11)
 │   ├── index.html
 │   ├── callback.html          the page Cognito sends the user back to
 │   ├── css/style.css
@@ -137,9 +139,9 @@ There is **one** `infra/` folder and therefore **one Terraform state**. Step 3 a
 
 | Option | Problem |
 |---|---|
-| One repository per step | Nine repositories for one project. Every fix has to be repeated nine times, and the history of how the project grew is lost. |
+| One repository per step | Eleven repositories for one project. Every fix has to be repeated eleven times, and the history of how the project grew is lost. |
 | One long-lived branch per step | A fix on `step-02` does not reach `step-05` unless the branches are merged by hand, so they drift apart. |
-| Folders `01` to `09` in one repository | Every file exists up to nine times, and each folder needs its own Terraform state. Real projects do not work that way. |
+| Folders `01` to `11` in one repository | Every file exists up to eleven times, and each folder needs its own Terraform state. Real projects do not work that way. |
 
 ### The routine for every step from step 2 on
 
@@ -314,7 +316,7 @@ How it works:
 
 ### Tools
 
-The tutorial uses these tools. Steps 2 to 9 explain when each one is needed.
+The tutorial uses these tools. Steps 2 to 11 explain when each one is needed.
 
 | Tool | Used for |
 |---|---|

@@ -20,8 +20,10 @@ The steps of the whole project:
 |---|---|
 | 1 to 6 | Structure, Cognito, network, RDS, Lambda, API Gateway |
 | **7** | **Schema and build pipeline (this step)** |
-| 8 | The handlers and the remaining routes |
-| 9 | The frontend |
+| 8 | The real `get_tutorials` handler and demo data |
+| 9 | `POST /tutorials` |
+| 10 | `POST /tutorials/{id}/rating` |
+| 11 | The frontend |
 
 At the end of this step:
 
@@ -135,7 +137,7 @@ created_at  TIMESTAMPTZ   url         TEXT                stars       SMALLINT 1
 | **`ON DELETE CASCADE`** | If a tutorial is deleted, its ratings are deleted with it |
 | **`IF NOT EXISTS`** | The statement does nothing when the table already exists. This makes `init_db` safe to run twice |
 
-`users.id` is the `sub` claim of the Cognito token, which is a UUID. The `users` table gets its rows in step 8: the handlers insert the user the first time that user writes something.
+`users.id` is the `sub` claim of the Cognito token, which is a UUID. The `users` table gets its first rows in step 8, as demo users for the sample data. Real users are inserted from step 9 on: the handlers insert the user the first time that user writes something.
 
 ### Why `init_db` has no route
 
@@ -182,7 +184,7 @@ def connect():
     )
 ```
 
-The five `DB_*` variables are the ones that `lambda.tf` has set since step 5. `timeout=10` is the socket timeout in seconds: a hanging connection fails quickly instead of waiting for the whole Lambda timeout. `ensure_user()` is added to this file in step 8.
+The five `DB_*` variables are the ones that `lambda.tf` has set since step 5. `timeout=10` is the socket timeout in seconds: a hanging connection fails quickly instead of waiting for the whole Lambda timeout. `ensure_user()` is added to this file in step 9.
 
 ### `backend/init_db/requirements.txt`
 
@@ -192,7 +194,7 @@ This file has been empty so far, because the placeholders needed no library. Fro
 pg8000>=1.31,<2
 ```
 
-The other three `requirements.txt` files stay empty until step 8.
+The other three `requirements.txt` files stay empty until their function becomes real: `get_tutorials` in step 8, `create_tutorial` in step 9 and `rate_tutorial` in step 10.
 
 ### `backend/init_db/handler.py`
 
@@ -254,7 +256,7 @@ def lambda_handler(event, context):
 - The handler returns a plain dictionary. It is called directly with `aws lambda invoke`, not through API Gateway, so there is no `statusCode`.
 - `try ... finally` closes the connection even if a statement fails.
 
-The other three functions keep their step 5 placeholders for now. We replace them with real code in step 8. In this step they are only repackaged by the build script.
+The other three functions keep their step 5 placeholders for now. We replace them with real code in steps 8 to 10. In this step they are only repackaged by the build script.
 
 ### `backend/build.sh`
 
@@ -353,7 +355,7 @@ The comment above these blocks changes to `# Zips: Terraform packs the folders t
 | **SSL context without certificate check** | Encrypts the traffic and needs no certificate file in the zip. A stricter setup is described in section 3 |
 | **`CREATE TABLE IF NOT EXISTS`** | `init_db` can run after every new database, and twice in a row, without errors |
 | **No migrations tool** | Three tables do not justify one. A real project uses a tool such as Alembic or Flyway to change an existing schema |
-| **Constraints in the database** | `NOT NULL`, `CHECK` and foreign keys are the last line of defence. The handlers of step 8 validate input too, but another code path cannot break the rules |
+| **Constraints in the database** | `NOT NULL`, `CHECK` and foreign keys are the last line of defence. The handlers of steps 9 and 10 validate input too, but another code path cannot break the rules |
 | **`description` is required** | A tutorial without a description is incomplete. The `CHECK` also rejects a text of only spaces |
 | **`init_db` has no route** | Creating tables is for administrators. Only someone with AWS credentials can start it |
 | **`pg8000>=1.31,<2`** | New minor versions are accepted, a possibly breaking major version is not |
@@ -510,4 +512,4 @@ The tables disappear with the database. `init_db` recreates them in seconds afte
 
 ## 10. Next step
 
-Step 8 adds the real handlers: `create_tutorial`, `get_tutorials` (list and one tutorial) and `rate_tutorial`. It extends `shared/` with `ensure_user()` and `responses.py`, validates the input, and adds the remaining routes `GET /tutorials/{id}`, `POST /tutorials` and `POST /tutorials/{id}/rating`. That brings the project to **33 resources**. The tests use Lambda console events first, and `curl` with a token after that.
+Step 8 makes `get_tutorials` real. It adds the JSON helper `responses.py` to `shared/`, reads the tutorials with their average rating from the database and returns them as JSON. A small set of demo data in `init_db` gives the list something to show. The route and the permission exist since step 6, so step 8 adds no resource. Step 9 adds `POST /tutorials` with `ensure_user()`, and step 10 adds `POST /tutorials/{id}/rating`. They bring the project to **32 resources**. The tests use `curl` with a token.
